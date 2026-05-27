@@ -1,6 +1,7 @@
 "use client"
 import React, { useState, useEffect, useRef } from "react";
-import { motion, useScroll } from "framer-motion";
+import { motion, useScroll, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import {
   FaHtml5,
   FaCss3Alt,
@@ -45,22 +46,22 @@ const SKILLS = {
 
   Backend: [
     { name: "Node.js", icon: <FaNodeJs />, color: "#339933" },
-    { name: "Express.js", icon: <SiExpress />, color: "#ffffff" },
+    // { name: "Express.js", icon: <SiExpress />, color: "#ffffff" },
     { name: "MongoDB", icon: <SiMongodb />, color: "#47A248" },
   ],
   Editing: [
-    {
-      name: "Photoshop",
-      icon: <TbBrandAdobePhotoshop />,
-      color: "#31A8FF",
-    },
+    // {
+    //   name: "Photoshop",
+    //   icon: <TbBrandAdobePhotoshop />,
+    //   color: "#31A8FF",
+    // },
     {
       name: "Premiere Pro",
       icon: <TbBrandAdobePremier />,
       color: "#9999FF",
     },
     {
-      name: "After Effects",
+      name: "Cap Cut",
       icon: <FaPhotoVideo />,
       color: "#CF96FD",
     },
@@ -85,14 +86,18 @@ const SKILLS = {
 
 const PROJECTS = [
   {
-    title: "E-Commerce Site",
-    desc: "A full-stack e-commerce platform built with Next.js, Stripe payments & real-time inventory.",
+    title: "True Talk",
+    image: "/truetalk.png",
+    link: "http://truetalk.co.in/",
+    desc: "TrueTalk is a safe and modern mental wellness platform where users can connect with trusted counselors, track moods, share thoughts, and heal through supportive conversations in a calm digital space..",
     tags: ["Next.js", "Tailwind CSS", "Stripe"],
     color: "#6C63FF",
     emoji: "🛍️",
   },
   {
-    title: "Web Desgin",
+    title: "Web Design",
+    image: "/webdesign.png",
+    link: "#",
     desc: "A productivity app to manage tasks with team collaboration, drag & drop, and notifications.",
     tags: ["React", "Node.js", "MongoDB"],
     color: "#00D9FF",
@@ -100,6 +105,8 @@ const PROJECTS = [
   },
   {
     title: "Portfolio",
+    image: "/portfolio.png",
+    link: "#",
     desc: "A modern portfolio website built with Next.js, Framer Motion & beautiful animations.",
     tags: ["Next.js", "Framer Motion", "Tailwind"],
     color: "#FF6B6B",
@@ -201,9 +208,9 @@ const zoomIn = {
 const sectionReveal = {
   hidden: {
     opacity: 0,
-    y: 120,
-    scale: 0.96,
-    filter: "blur(8px)",
+    y: 40,
+    scale: 0.98,
+    filter: "blur(3px)",
   },
 
   visible: {
@@ -213,9 +220,10 @@ const sectionReveal = {
     filter: "blur(0px)",
 
     transition: {
-      duration: 1,
-      ease: [0.22, 1, 0.36, 1],
+      duration: 0.6,
+      ease: "easeOut",
     },
+
   },
 };
 
@@ -239,7 +247,7 @@ function FloatingParticle({ style }) {
   );
 }
 
-function SkillCard({ skill, index }) {
+function SkillCard({ skill }) {
   const [hovered, setHovered] = useState(false);
   return (
     <div
@@ -257,7 +265,6 @@ function SkillCard({ skill, index }) {
         transition: "all 0.3s cubic-bezier(.34,1.56,.64,1)",
         transform: hovered ? "translateY(-8px) scale(1.06)" : "translateY(0) scale(1)",
         boxShadow: hovered ? `0 0 24px ${skill.color}44` : "none",
-        animation: `fadeSlideUp 0.5s ease ${index * 0.07}s both`,
       }}
     >
       <div
@@ -273,16 +280,22 @@ function SkillCard({ skill, index }) {
           color: skill.color,
         })}
       </div>
-      {/* <div style={{ fontSize: 32, marginBottom: 8 }}>{skill.icon}</div> */}
       <div style={{ color: "#fff", fontSize: 13, fontWeight: 600 }}>{skill.name}</div>
     </div>
   );
 }
 
-function ProjectCard({ project, index }) {
+function ProjectCard({ project }) {
   const [hovered, setHovered] = useState(false);
+  const isDummyLink = !project.link || project.link === "#";
+  
   return (
     <div
+      onClick={() => {
+        if (!isDummyLink) {
+          window.open(project.link, "_blank");
+        }
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
@@ -294,26 +307,34 @@ function ProjectCard({ project, index }) {
         transform: hovered ? "translateY(-10px) rotateX(3deg)" : "translateY(0) rotateX(0)",
         boxShadow: hovered ? `0 20px 60px ${project.color}33` : "0 4px 20px rgba(0,0,0,0.3)",
         borderTop: hovered ? `2px solid ${project.color}` : "2px solid transparent",
-        animation: `fadeSlideUp 0.6s ease ${index * 0.12}s both`,
-        cursor: "default",
+        cursor: isDummyLink ? "default" : "pointer",
         perspective: 1000,
       }}
     >
-      <div style={{ fontSize: 42, marginBottom: 14 }}>{project.emoji}</div>
       <div
         style={{
-          background: `linear-gradient(135deg, ${project.color}33, transparent)`,
-          borderRadius: 10,
-          height: 120,
-          marginBottom: 16,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: 48,
+          position: "relative",
+          borderRadius: 14,
+          overflow: "hidden",
+          marginBottom: 18,
           border: `1px solid ${project.color}33`,
+          height: 220,
         }}
       >
-        <span style={{ opacity: 0.6 }}>🖥️</span>
+        {project.image ? (
+          <Image
+            src={project.image}
+            alt={project.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 400px"
+            style={{
+              objectFit: "cover",
+              transition: "transform 0.5s ease",
+            }}
+          />
+        ) : (
+          <div style={{ width: "100%", height: "100%", background: "rgba(255,255,255,0.05)" }} />
+        )}
       </div>
       <h3 style={{ color: "#fff", fontSize: 18, fontWeight: 700, marginBottom: 8 }}>
         {project.title}
@@ -338,20 +359,24 @@ function ProjectCard({ project, index }) {
           </span>
         ))}
       </div>
-      <a
-        href="#"
-        style={{
-          color: project.color,
-          fontSize: 13,
-          fontWeight: 600,
-          textDecoration: "none",
-          display: "flex",
-          alignItems: "center",
-          gap: 4,
-        }}
-      >
-        Live Demo →
-      </a>
+      {!isDummyLink && (
+        <a
+          href={project.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            color: project.color,
+            fontSize: 13,
+            fontWeight: 600,
+            textDecoration: "none",
+            display: "flex",
+            alignItems: "center",
+            gap: 4,
+          }}
+        >
+          Live Demo →
+        </a>
+      )}
     </div>
   );
 }
@@ -366,6 +391,8 @@ export default function DevFolio() {
   const [charIndex, setCharIndex] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { scrollYProgress } = useScroll();
 
   useEffect(() => {
@@ -391,8 +418,26 @@ export default function DevFolio() {
   }, [charIndex, deleting, roleIndex]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+
+      const sections = ["home", "about", "skills", "projects", "experience", "contact"];
+      const scrollPosition = window.scrollY + 220; // offset
+
+      for (const section of sections) {
+        const el = document.getElementById(section);
+        if (el) {
+          const top = el.offsetTop;
+          const height = el.offsetHeight;
+          if (scrollPosition >= top && scrollPosition < top + height) {
+            setActiveSection(section);
+            break;
+          }
+        }
+      }
+    };
     window.addEventListener("scroll", onScroll);
+    onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -416,6 +461,30 @@ export default function DevFolio() {
 
     setParticles(generatedParticles);
   }, []);
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.08,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 40, scale: 0.95 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        type: "spring",
+        stiffness: 90,
+        damping: 14,
+      },
+    },
+  };
 
   const sectionLabelStyle = {
     color: "#6C63FF",
@@ -445,6 +514,183 @@ export default function DevFolio() {
           transformOrigin: "left",
         }}
       />
+
+      {/* FLOATING HEADER */}
+      <header
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 9999,
+          transition: "all 0.3s ease",
+          background: scrolled ? "rgba(8, 11, 26, 0.75)" : "transparent",
+          backdropFilter: scrolled ? "blur(12px)" : "none",
+          borderBottom: scrolled ? "1px solid rgba(255, 255, 255, 0.08)" : "1px solid transparent",
+          padding: scrolled ? "12px 24px" : "20px 24px",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 1200,
+            margin: "0 auto",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: "100%",
+          }}
+        >
+          {/* Logo */}
+          <a
+            href="#home"
+            style={{
+              fontFamily: "'Syne', sans-serif",
+              fontSize: 22,
+              fontWeight: 800,
+              color: "#fff",
+              textDecoration: "none",
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <span
+              style={{
+                background: "linear-gradient(135deg, #6C63FF, #00D9FF)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
+              {"</>"}
+            </span>
+            Akash.
+          </a>
+
+          {/* Desktop Navigation Links */}
+          <nav
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 28,
+            }}
+            className="nav-links-desktop"
+          >
+            {NAV_LINKS.concat("Contact").map((link) => {
+              const id = link.toLowerCase();
+              const isActive = activeSection === id;
+              return (
+                <a
+                  key={link}
+                  href={`#${id}`}
+                  style={{
+                    color: isActive ? "#a78bfa" : "rgba(255, 255, 255, 0.6)",
+                    fontSize: 14,
+                    fontWeight: 600,
+                    textDecoration: "none",
+                    transition: "all 0.2s ease",
+                    position: "relative",
+                    padding: "4px 0",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) e.currentTarget.style.color = "#fff";
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) e.currentTarget.style.color = "rgba(255, 255, 255, 0.6)";
+                  }}
+                >
+                  {link}
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeSectionIndicator"
+                      style={{
+                        position: "absolute",
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        height: 2,
+                        background: "linear-gradient(90deg, #6C63FF, #00D9FF)",
+                        borderRadius: 2,
+                      }}
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            style={{
+              background: "rgba(255, 255, 255, 0.05)",
+              border: "1px solid rgba(255, 255, 255, 0.1)",
+              borderRadius: 8,
+              padding: 8,
+              cursor: "pointer",
+              color: "#fff",
+            }}
+            className="mobile-menu-btn"
+          >
+            {isMobileMenuOpen ? (
+              <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Navigation Drawer */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.2 }}
+              style={{
+                position: "absolute",
+                top: "100%",
+                left: 0,
+                right: 0,
+                background: "rgba(8, 11, 26, 0.95)",
+                backdropFilter: "blur(16px)",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+                padding: "24px 0",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 20,
+                zIndex: 9998,
+              }}
+            >
+              {NAV_LINKS.concat("Contact").map((link) => {
+                const id = link.toLowerCase();
+                const isActive = activeSection === id;
+                return (
+                  <a
+                    key={link}
+                    href={`#${id}`}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    style={{
+                      color: isActive ? "#a78bfa" : "rgba(255, 255, 255, 0.7)",
+                      fontSize: 16,
+                      fontWeight: 600,
+                      textDecoration: "none",
+                      transition: "all 0.2s ease",
+                    }}
+                  >
+                    {link}
+                  </a>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
 
       {/* HERO */}
       <motion.section
@@ -823,7 +1069,6 @@ export default function DevFolio() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  overflow: "hidden",
                   zIndex: 5,
                   transition: "all 0.5s ease",
                   cursor: "pointer",
@@ -840,18 +1085,18 @@ export default function DevFolio() {
                   e.currentTarget.style.boxShadow = "none";
                 }}
               >
-                <img
+                <Image
                   src="/akashIMG.jpeg"
                   alt="Profile"
+                  fill
+                  sizes="(max-width: 768px) 280px, 380px"
+                  priority
                   className="hero-profile-img"
                   style={{
-                    width: "100%",
-                    height: "100%",
                     objectFit: "cover",
                     borderRadius: "50%",
                     objectPosition: "center top",
                     transition: "transform 0.5s ease",
-                    display: "block",
                   }}
                 />
               </div>
@@ -1024,11 +1269,9 @@ export default function DevFolio() {
                 key={tab}
                 className="tab-btn"
                 onClick={() => setActiveSkillTab(tab)}
-
                 style={{
                   background:
-                    activeSkillTab === tab ||
-                      (tab === "All" && activeSkillTab === "Frontend")
+                    activeSkillTab === tab
                       ? "linear-gradient(135deg,#6C63FF,#4F46E5)"
                       : "rgba(255,255,255,0.05)",
                   color: "#fff",
@@ -1046,23 +1289,24 @@ export default function DevFolio() {
             ))}
           </div>
 
-          <div className="grid-skills">
+          <motion.div
+            key={activeSkillTab}
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.1 }}
+            className="grid-skills"
+          >
             {(
               activeSkillTab === "All"
                 ? Object.values(SKILLS).flat()
                 : SKILLS[activeSkillTab] || []
-            ).map((skill, i) => (
-              <motion.div
-                key={skill.name}
-                variants={zoomIn}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-              >
-                <SkillCard skill={skill} index={i} />
+            ).map((skill) => (
+              <motion.div key={skill.name} variants={itemVariants}>
+                <SkillCard skill={skill} />
               </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </motion.section >
 
@@ -1117,19 +1361,20 @@ export default function DevFolio() {
             </button>
           </div>
 
-          <div className="grid-projects" style={{ marginTop: 40 }}>
-            {PROJECTS.map((p, i) => (
-              <motion.div
-                key={p.title}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-              >
-                <ProjectCard project={p} index={i} />
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.1 }}
+            className="grid-projects"
+            style={{ marginTop: 40 }}
+          >
+            {PROJECTS.map((p) => (
+              <motion.div key={p.title} variants={itemVariants}>
+                <ProjectCard project={p} />
               </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </motion.section >
 
@@ -1156,7 +1401,11 @@ export default function DevFolio() {
           </h2>
 
           {/* Stats */}
-          <div
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
             className="stats-grid"
             style={{
               marginBottom: 56,
@@ -1166,15 +1415,15 @@ export default function DevFolio() {
             }}
           >
             {STATS.map((s, i) => (
-              <div
+              <motion.div
                 key={i}
+                variants={itemVariants}
                 style={{
                   background: "rgba(108,99,255,0.08)",
                   border: "1.5px solid rgba(108,99,255,0.2)",
                   borderRadius: 16,
                   padding: "28px 20px",
                   textAlign: "center",
-                  animation: `fadeSlideUp 0.5s ease ${i * 0.1}s both`,
                 }}
               >
                 <div
@@ -1200,9 +1449,9 @@ export default function DevFolio() {
                 >
                   {s.label}
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
           {/* Timeline */}
           <div
@@ -1219,13 +1468,12 @@ export default function DevFolio() {
                 variants={fadeLeft}
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: 0.2 }}
                 style={{
                   display: "flex",
                   gap: 20,
                   paddingBottom: 36,
                   position: "relative",
-                  animation: `slideInLeft 0.6s ease ${i * 0.15}s both`,
                 }}
               >
                 {/* Left Line */}
@@ -1315,15 +1563,17 @@ export default function DevFolio() {
                     </span>
                   </div>
 
-                  <p
-                    style={{
-                      color: "#a78bfa",
-                      fontSize: 13,
-                      marginBottom: 10,
-                    }}
-                  >
-                    {exp.company}
-                  </p>
+                  {exp.company && (
+                    <p
+                      style={{
+                        color: "#a78bfa",
+                        fontSize: 13,
+                        marginBottom: 10,
+                      }}
+                    >
+                      {exp.company}
+                    </p>
+                  )}
 
                   <p
                     style={{
@@ -1342,182 +1592,200 @@ export default function DevFolio() {
       </motion.section >
 
       {/* CONTACT */}
-      < div
+      <section
+        id="contact"
         style={{
-          flex: 1,
-          background: "rgba(255,255,255,0.03)",
-          border: "1.5px solid rgba(255,255,255,0.08)",
-          borderRadius: 24,
-          padding: 32,
-          position: "relative",
-          overflow: "hidden",
-          backdropFilter: "blur(12px)",
+          background: "radial-gradient(ellipse 60% 50% at 80% 50%, rgba(0,217,255,0.06) 0%, transparent 70%), #080B1A",
         }}
       >
-        {/* Glow Effect */}
-        < div
-          style={{
-            position: "absolute",
-            width: 220,
-            height: 220,
-            borderRadius: "50%",
-            background: "rgba(108,99,255,0.15)",
-            filter: "blur(70px)",
-            top: -60,
-            right: -60,
-          }}
-        />
-
-        < div style={{ position: "relative", zIndex: 2 }}>
-          <div
+        <div className="section-inner">
+          <span style={sectionLabelStyle}>CONTACT</span>
+          <h2 style={sectionTitleStyle}>
+            Get in <span style={{ color: "#6C63FF" }}>touch</span>
+          </h2>
+          
+          <motion.div
+            variants={itemVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
             style={{
-              width: 70,
-              height: 70,
-              borderRadius: 20,
-              background: "linear-gradient(135deg,#6C63FF,#00D9FF)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 32,
-              marginBottom: 24,
-              boxShadow: "0 10px 30px rgba(108,99,255,0.35)",
-            }}
-          >
-            📩
-          </div>
-
-          <h3
-            style={{
-              color: "#fff",
-              fontSize: 30,
-              fontWeight: 800,
-              marginBottom: 14,
-              fontFamily: "'Syne', sans-serif",
-              lineHeight: 1.2,
-            }}
-          >
-            Have a project in mind?
-          </h3>
-
-          <p
-            style={{
-              color: "rgba(255,255,255,0.6)",
-              lineHeight: 1.8,
-              marginBottom: 30,
-              fontSize: 15,
-            }}
-          >
-            Whether you need a modern website, creative editing, branding,
-            or digital marketing solutions — I’m always excited to work on
-            innovative ideas and help bring them to life.
-          </p>
-
-          <a
-            href="mailto:akashak00001@gmail.com"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 16,
-              background: "rgba(255,255,255,0.05)",
+              flex: 1,
+              background: "rgba(255,255,255,0.03)",
               border: "1.5px solid rgba(255,255,255,0.08)",
-              borderRadius: 18,
-              padding: "18px 22px",
-              textDecoration: "none",
-              transition: "all 0.3s ease",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = "translateY(-5px)";
-              e.currentTarget.style.border =
-                "1.5px solid rgba(108,99,255,0.5)";
-              e.currentTarget.style.boxShadow =
-                "0 10px 35px rgba(108,99,255,0.25)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.border =
-                "1.5px solid rgba(255,255,255,0.08)";
-              e.currentTarget.style.boxShadow = "none";
+              borderRadius: 24,
+              padding: 32,
+              position: "relative",
+              overflow: "hidden",
+              backdropFilter: "blur(12px)",
             }}
           >
-            <div>
-              <div
-                style={{
-                  color: "#6C63FF",
-                  fontSize: 13,
-                  fontWeight: 700,
-                  marginBottom: 4,
-                  letterSpacing: 1,
-                }}
-              >
-                EMAIL ME
-              </div>
-
-              <div
-                style={{
-                  color: "#fff",
-                  fontSize: 17,
-                  fontWeight: 600,
-                }}
-              >
-                akashak00001@gmail.com
-              </div>
-            </div>
-
+            {/* Glow Effect */}
             <div
               style={{
-                width: 52,
-                height: 52,
-                borderRadius: 14,
-                background: "linear-gradient(135deg,#6C63FF,#4F46E5)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#fff",
-                fontSize: 22,
-                flexShrink: 0,
+                position: "absolute",
+                width: 220,
+                height: 220,
+                borderRadius: "50%",
+                background: "rgba(108,99,255,0.15)",
+                filter: "blur(70px)",
+                top: -60,
+                right: -60,
               }}
-            >
-              →
-            </div>
-          </a>
+            />
 
-          <div
-            style={{
-              marginTop: 32,
-              display: "flex",
-              gap: 14,
-              flexWrap: "wrap",
-            }}
-          >
-            {[
-              "Web Development",
-              "UI/UX Design",
-              "Video Editing",
-              "Branding",
-              "SEO",
-            ].map((item, i) => (
-              <span
-                key={i}
+            <div style={{ position: "relative", zIndex: 2 }}>
+              <div
                 style={{
-                  background: "rgba(108,99,255,0.12)",
-                  border: "1px solid rgba(108,99,255,0.2)",
-                  color: "#a78bfa",
-                  padding: "8px 14px",
-                  borderRadius: 999,
-                  fontSize: 13,
-                  fontWeight: 500,
+                  width: 70,
+                  height: 70,
+                  borderRadius: 20,
+                  background: "linear-gradient(135deg,#6C63FF,#00D9FF)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 32,
+                  marginBottom: 24,
+                  boxShadow: "0 10px 30px rgba(108,99,255,0.35)",
                 }}
               >
-                {item}
-              </span>
-            ))}
-          </div>
-        </div >
-      </div >
+                📩
+              </div>
+
+              <h3
+                style={{
+                  color: "#fff",
+                  fontSize: 30,
+                  fontWeight: 800,
+                  marginBottom: 14,
+                  fontFamily: "'Syne', sans-serif",
+                  lineHeight: 1.2,
+                }}
+              >
+                Have a project in mind?
+              </h3>
+
+              <p
+                style={{
+                  color: "rgba(255,255,255,0.6)",
+                  lineHeight: 1.8,
+                  marginBottom: 30,
+                  fontSize: 15,
+                }}
+              >
+                Whether you need a modern website, creative editing, branding,
+                or digital marketing solutions — I’m always excited to work on
+                innovative ideas and help bring them to life.
+              </p>
+
+              <a
+                href="mailto:akashak00001@gmail.com"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 16,
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1.5px solid rgba(255,255,255,0.08)",
+                  borderRadius: 18,
+                  padding: "18px 22px",
+                  textDecoration: "none",
+                  transition: "all 0.3s ease",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "translateY(-5px)";
+                  e.currentTarget.style.border =
+                    "1.5px solid rgba(108,99,255,0.5)";
+                  e.currentTarget.style.boxShadow =
+                    "0 10px 35px rgba(108,99,255,0.25)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.border =
+                    "1.5px solid rgba(255,255,255,0.08)";
+                  e.currentTarget.style.boxShadow = "none";
+                }}
+              >
+                <div>
+                  <div
+                    style={{
+                      color: "#6C63FF",
+                      fontSize: 13,
+                      fontWeight: 700,
+                      marginBottom: 4,
+                      letterSpacing: 1,
+                    }}
+                  >
+                    EMAIL ME
+                  </div>
+
+                  <div
+                    style={{
+                      color: "#fff",
+                      fontSize: 17,
+                      fontWeight: 600,
+                    }}
+                  >
+                    akashak00001@gmail.com
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    width: 52,
+                    height: 52,
+                    borderRadius: 14,
+                    background: "linear-gradient(135deg,#6C63FF,#4F46E5)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#fff",
+                    fontSize: 22,
+                    flexShrink: 0,
+                  }}
+                >
+                  →
+                </div>
+              </a>
+
+              <div
+                style={{
+                  marginTop: 32,
+                  display: "flex",
+                  gap: 14,
+                  flexWrap: "wrap",
+                }}
+              >
+                {[
+                  "Web Development",
+                  "UI/UX Design",
+                  "Video Editing",
+                  "Branding",
+                  "SEO",
+                ].map((item, i) => (
+                  <span
+                    key={i}
+                    style={{
+                      background: "rgba(108,99,255,0.12)",
+                      border: "1px solid rgba(108,99,255,0.2)",
+                      color: "#a78bfa",
+                      padding: "8px 14px",
+                      borderRadius: 999,
+                      fontSize: 13,
+                      fontWeight: 500,
+                    }}
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
 
       {/* FOOTER */}
-      < footer
+      <footer
         style={{
           position: "relative",
           overflow: "hidden",
@@ -1528,7 +1796,7 @@ export default function DevFolio() {
         }}
       >
         {/* Glow Effect */}
-        < div
+        <div
           style={{
             position: "absolute",
             top: -120,
@@ -1542,7 +1810,7 @@ export default function DevFolio() {
           }}
         />
 
-        < div
+        <div
           style={{
             maxWidth: 1200,
             margin: "0 auto",
@@ -1551,7 +1819,7 @@ export default function DevFolio() {
           }}
         >
           {/* Top */}
-          < div
+          <div
             className="footer-top"
             style={{
               display: "flex",
@@ -1563,7 +1831,7 @@ export default function DevFolio() {
             }}
           >
             {/* Logo + About */}
-            < div style={{ maxWidth: 340 }}>
+            <div style={{ maxWidth: 340 }}>
               <h2
                 style={{
                   fontFamily: "'Syne', sans-serif",
@@ -1595,10 +1863,10 @@ export default function DevFolio() {
                 Crafting modern websites, immersive UI experiences, and powerful
                 digital products with creativity and performance.
               </p>
-            </div >
+            </div>
 
             {/* Navigation */}
-            < div >
+            <div>
               <h4
                 style={{
                   color: "#fff",
@@ -1617,7 +1885,7 @@ export default function DevFolio() {
                   gap: 12,
                 }}
               >
-                {NAV_LINKS.map((l) => (
+                {NAV_LINKS.concat("Contact").map((l) => (
                   <a
                     key={l}
                     href={`#${l.toLowerCase()}`}
@@ -1641,10 +1909,10 @@ export default function DevFolio() {
                   </a>
                 ))}
               </div>
-            </div >
+            </div>
 
             {/* Contact */}
-            < div >
+            <div>
               <h4
                 style={{
                   color: "#fff",
@@ -1671,7 +1939,7 @@ export default function DevFolio() {
                     fontSize: 14,
                   }}
                 >
-                  📩
+                  akashak00001@gmail.com
                 </a>
 
                 <a
@@ -1682,9 +1950,12 @@ export default function DevFolio() {
                     color: "rgba(255,255,255,0.5)",
                     textDecoration: "none",
                     fontSize: 14,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
                   }}
                 >
-                  <FaWhatsapp color="#25D366" size={24} />
+                  <FaWhatsapp color="#25D366" size={18} /> WhatsApp
                 </a>
 
                 <span
@@ -1696,11 +1967,11 @@ export default function DevFolio() {
                   📍 India
                 </span>
               </div>
-            </div >
-          </div >
+            </div>
+          </div>
 
           {/* Bottom */}
-          < div
+          <div
             style={{
               borderTop: "1px solid rgba(255,255,255,0.08)",
               paddingTop: 22,
@@ -1728,9 +1999,9 @@ export default function DevFolio() {
             >
               Designed & Developed by Akash
             </p>
-          </div >
-        </div >
-      </footer >
+          </div>
+        </div>
+      </footer>
     </>
   );
 }

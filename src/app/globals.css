@@ -439,6 +439,15 @@ section {
   }
 }
 
+@media (max-width: 768px) {
+  .nav-links-desktop {
+    display: none !important;
+  }
+  .mobile-menu-btn {
+    display: block !important;
+  }
+}
+
 html {
   scroll-behavior: smooth;
 }
