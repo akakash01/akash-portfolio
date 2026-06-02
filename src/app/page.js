@@ -28,7 +28,7 @@ import {
 } from "react-icons/si";
 
 import { FaPhotoVideo } from "react-icons/fa";
-import { DiVisualstudio } from "react-icons/di";
+import { DiVisualstudio, DiMysql } from "react-icons/di";
 import { TbBrandAdobePhotoshop, TbBrandAdobePremier } from "react-icons/tb";
 
 const NAV_LINKS = ["Home", "About", "Skills", "Projects", "Experience",];
@@ -46,8 +46,9 @@ const SKILLS = {
 
   Backend: [
     { name: "Node.js", icon: <FaNodeJs />, color: "#339933" },
-    // { name: "Express.js", icon: <SiExpress />, color: "#ffffff" },
+    { name: "Express.js", icon: <SiExpress />, color: "#ffffff" },
     { name: "MongoDB", icon: <SiMongodb />, color: "#47A248" },
+    { name: "MySql", icon: <DiMysql />, color: "#4479A1" },
   ],
   Editing: [
     // {
